@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opt-in theme for LUMTRIX-owned Activities only. Do not apply globally yet. -->
+    <style name="Theme.LumtrixProfile" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/lumtrix_violet</item>
+        <item name="android:windowBackground">@color/lumtrix_background</item>
+        <item name="android:statusBarColor">@color/lumtrix_background</item>
+        <item name="android:navigationBarColor">@color/lumtrix_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>
