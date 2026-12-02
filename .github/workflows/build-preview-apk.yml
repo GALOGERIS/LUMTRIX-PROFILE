@@ -1,4 +1,4 @@
-name: Build LUMTRIX PROFILE preview APK
+name: Build LUMTRIX PROFILE debug APK
 
 on:
   push:
@@ -9,9 +9,13 @@ permissions:
   contents: read
 
 jobs:
-  preview-apk:
+  debug-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      LUMTRIX_API_ID: ${{ secrets.LUMTRIX_API_ID }}
+      LUMTRIX_API_HASH: ${{ secrets.LUMTRIX_API_HASH }}
+      FIREBASE_JSON: ${{ secrets.FIREBASE_JSON }}
     steps:
       - name: Check out LUMTRIX PROFILE
         uses: actions/checkout@v4
@@ -45,13 +49,13 @@ jobs:
       - name: Apply LUMTRIX native integration
         run: python3 scripts/apply-lumtrix-integration.py
 
-      - name: Build preview APK
+      - name: Build debug APK with private credentials
         run: bash scripts/build-preview-apk.sh
 
-      - name: Upload preview APK
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: LUMTRIX-PROFILE-preview-${{ github.sha }}
+          name: LUMTRIX-PROFILE-debug-${{ github.sha }}
           path: upstream/Telegram/TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
