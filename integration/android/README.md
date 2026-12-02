@@ -8,7 +8,7 @@ This folder contains the native Android assets used by the Stage 1 integration p
 - `src/main/java/org/lumtrix/profile/theme/LumtrixSystemBars.java` — system status/navigation bar styling.
 - `src/main/java/org/lumtrix/profile/ui/LumtrixProfilePreviewView.java` — reusable profile preview card.
 - `src/main/java/org/lumtrix/profile/ui/LumtrixProfileStudioActivity.java` — native Profile Studio screen with editable local preview fields and private-preference persistence.
-- `src/main/java/org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java` — native NFT Gift Gallery shell with clearly marked demo records; real Telegram media and ownership data are not yet connected.
+- `src/main/java/org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java` — searchable two-column native NFT Gift Gallery with result count and empty state; demo records only until real Telegram gift objects and media are connected.
 - `res/values/lumtrix_colors.xml` and `lumtrix_styles.xml` — Android theme resources.
 - `res/drawable/lumtrix_launcher.xml` — original LUMTRIX launcher artwork.
 
