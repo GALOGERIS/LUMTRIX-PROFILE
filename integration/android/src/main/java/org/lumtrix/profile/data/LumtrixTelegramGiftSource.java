@@ -93,7 +93,7 @@ public final class LumtrixTelegramGiftSource implements NotificationCenter.Notif
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (closed || id != NotificationCenter.starUserGiftsLoaded || args == null || args.length < 2) return;
+        if (closed || account != this.account || id != NotificationCenter.starUserGiftsLoaded || args == null || args.length < 2) return;
         if (!(args[0] instanceof Long) || ((Long) args[0]) != dialogId) return;
         if (args[1] != giftsList) return;
         publish();
