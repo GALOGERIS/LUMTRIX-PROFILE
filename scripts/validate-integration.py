@@ -13,6 +13,7 @@ REQUIRED = [
     "integration/android/src/main/java/org/lumtrix/profile/theme/LumtrixSystemBars.java",
     "integration/android/src/main/java/org/lumtrix/profile/ui/LumtrixProfilePreviewView.java",
     "integration/android/src/main/java/org/lumtrix/profile/ui/LumtrixProfileStudioActivity.java",
+    "integration/android/src/main/java/org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java",
     "integration/android/res/values/lumtrix_colors.xml",
     "integration/android/res/values/lumtrix_styles.xml",
     "integration/android/res/drawable/lumtrix_launcher.xml",
@@ -41,6 +42,7 @@ def main() -> int:
         ET.parse(path)
 
     activity = (ROOT / REQUIRED[3]).read_text(encoding="utf-8")
+    gallery = (ROOT / REQUIRED[4]).read_text(encoding="utf-8")
     preview = (ROOT / REQUIRED[2]).read_text(encoding="utf-8")
     upstream = (ROOT / "scripts/get-upstream.sh").read_text(encoding="utf-8")
     patcher = patcher_path.read_text(encoding="utf-8")
@@ -50,6 +52,9 @@ def main() -> int:
     checks = {
         "Profile Studio is local-only": "does not update Telegram profile fields" in activity,
         "Profile preview component exists": "setProfile" in preview,
+        "Gift Gallery is explicitly demo-only": "DEMO SHOWCASE" in gallery and "NOT VERIFIED" in gallery,
+        "Gift Gallery is registered and copied by patcher": "LumtrixGiftGalleryActivity" in patcher and "NFT Gift Gallery Activity registration" in patcher,
+        "Profile Studio opens Gift Gallery": "LumtrixGiftGalleryActivity.class" in activity,
         "Upstream is pinned": "378037ad3c81fe838d8e16fbf3af0b4b58e9f0df" in upstream,
         "Unique app package is configured": "com.lumtrix.profile" in patcher,
         "Settings menu integration is included": "otherItem.addSubItem(3" in patcher,
