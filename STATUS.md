@@ -9,11 +9,12 @@ Updated: 2026-12-02
 - Public LUMTRIX PROFILE repository and three-stage delivery plan.
 - Stage 1 execution checklist, build guide, release checklist and project validators.
 - Official Telegram Android upstream repository identified and pinned to commit `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`.
-- Upstream bootstrap script now fetches that exact commit and recursive submodules.
+- Upstream bootstrap script fetches that exact commit and recursive submodules.
 - Native Android theme palette, system-bar helper, color/style resources and original LUMTRIX launcher vector.
 - Native Profile Studio Activity and profile preview component. Preview values persist only in app-private preferences; no Telegram account data is modified.
-- Automated integration patcher that copies native assets, registers the Activity, adds a LUMTRIX PROFILE action to Telegram Settings, changes app label/package ID and clears sample API credentials.
-- Integration and build instructions updated.
+- Automated integration patcher copies native assets, registers the Activity, adds a LUMTRIX PROFILE action to Telegram Settings, changes app label/package ID and clears sample API credentials.
+- Local-only API configuration helper prompts for the user's own API ID/hash without echoing the hash or sending it to chat.
+- Offline integration asset validation and CI shell-syntax checks.
 
 ## Not completed — Stage 1 blockers
 - The pinned upstream source and recursive submodules have not yet been downloaded into this execution environment.
@@ -21,14 +22,14 @@ Updated: 2026-12-02
 - No Gradle build or APK build has run.
 - No APK has been installed or tested on a real Android device.
 - App-owned Telegram API ID/hash, Firebase configuration and release signing setup are still required.
-- The earlier execution environment had no Android SDK, NDK or Gradle; outbound GitHub cloning previously failed because DNS resolution was unavailable.
+- The earlier execution environment had no Android SDK, NDK or Gradle; outbound GitHub cloning currently fails because DNS resolution for github.com is unavailable.
 
 ## Stage 1 next actions
 1. Run `bash scripts/get-upstream.sh` in an environment with GitHub access.
 2. Run `python3 scripts/apply-lumtrix-integration.py` and inspect the resulting diff.
-3. Configure app-owned API/Firebase/signing values locally.
+3. Run `bash scripts/configure-local-api.sh` and configure Firebase/signing locally.
 4. Build and install the debug APK.
 5. Verify Settings → LUMTRIX PROFILE, local preference persistence, and Telegram core flows on a real device.
 
 ## Release gate
-The native screen and automated patch are committed, but the client is not yet a tested installable APK. Stage 1 remains open until the pinned upstream code is patched, the app builds, and core Telegram functionality passes device testing.
+The native screen, Settings entry patch and local credential helper are committed, but the client is not yet a tested installable APK. Stage 1 remains open until the pinned upstream code is patched, the app builds, and core Telegram functionality passes device testing.
