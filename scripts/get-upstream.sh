@@ -14,8 +14,8 @@ fi
 mkdir -p "${ROOT}/upstream"
 
 if [ ! -d "${DEST}/.git" ]; then
-  echo "Cloning official Telegram Android source repository..."
-  git clone --filter=blob:none --no-checkout "${URL}" "${DEST}"
+  echo "Cloning official Telegram Android source repository (shallow)..."
+  git clone --depth=1 --filter=blob:none --no-checkout "${URL}" "${DEST}"
 fi
 
 echo "Fetching reviewed upstream revision ${UPSTREAM_COMMIT}..."
