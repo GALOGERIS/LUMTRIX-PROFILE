@@ -50,6 +50,9 @@ Path(sys.argv[2]).write_text(json.dumps(firebase, indent=2), encoding="utf-8")
 PY
 
 cd "${UPSTREAM}"
+# The pinned Telegram source carries a legacy AGP flag removed by Android Gradle Plugin 9.
+# It is not needed for this preview build; remove it from the fetched upstream settings.
+sed -i '/^android\.defaults\.buildfeatures\.buildconfig=/d' gradle.properties
 echo "Building LUMTRIX PROFILE preview APK (invalid placeholder API/Firebase credentials)..."
 # Maven Central can temporarily rate-limit clean CI runners (HTTP 429).
 # Retry the full dependency resolution with a pause before failing.
