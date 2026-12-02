@@ -28,16 +28,17 @@ Detailed plan: [docs/ROADMAP.md](docs/ROADMAP.md). Stage 1 execution checklist: 
 
 ## Current implementation
 
-The repository now includes native Android Java and resource assets for the LUMTRIX theme, a local-only Profile Studio screen, and a patch script that connects the screen to Telegram's Settings overflow menu. The upstream bootstrap is pinned to official Telegram Android commit `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`.
+The repository includes native Android Java/resources for the LUMTRIX theme, a local-only Profile Studio screen, and a patcher that connects it to Telegram Settings. The upstream bootstrap is pinned to official Telegram Android commit `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`.
 
-To apply the integration after downloading the source:
+From the repository root:
 
 ```bash
 bash scripts/get-upstream.sh
 python3 scripts/apply-lumtrix-integration.py
+bash scripts/configure-local-api.sh
 ```
 
-The integration patch changes the app package to `com.lumtrix.profile`, app label and launcher icon, adds a Settings menu entry for Profile Studio, and clears the upstream sample API ID/hash so the developer must configure their own credentials.
+The patch changes the app package to `com.lumtrix.profile`, app label and launcher icon, adds a Settings menu entry for Profile Studio, and clears upstream sample API credentials. The last command prompts locally for your own Telegram API ID/hash; they are not sent to this chat.
 
 ## Important boundaries
 
@@ -48,11 +49,11 @@ The integration patch changes the app package to `com.lumtrix.profile`, app labe
 
 ## Build baseline
 
-The source bootstrap targets the official repository at https://github.com/TelegramMessenger/Telegram-Android and pins the reviewed commit listed above. The upstream README currently specifies Android Studio 2025.1.4, Android SDK 36 and Android NDK 27.2.12479018. Verify exact requirements before building. See [docs/BUILD.md](docs/BUILD.md).
+The source bootstrap targets https://github.com/TelegramMessenger/Telegram-Android and pins the reviewed commit listed above. The upstream README currently specifies Android Studio 2025.1.4, Android SDK 36 and Android NDK 27.2.12479018. Verify exact requirements before building. See [docs/BUILD.md](docs/BUILD.md).
 
 ## Honest build status
 
-The native integration layer and patcher are committed, but the upstream source has not yet been downloaded into this execution environment, and no APK has been built, installed or device-tested. App-owned Telegram API credentials, Firebase configuration and signing setup are still required. See [STATUS.md](STATUS.md).
+The native integration layer, Profile Studio Activity and source patcher are committed. The upstream source has not yet been downloaded into this execution environment, and no APK has been built, installed or device-tested. Firebase configuration and release signing setup are still required. See [STATUS.md](STATUS.md).
 
 ## License
 
