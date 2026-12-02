@@ -14,6 +14,7 @@ Updated: 2026-12-02
 - Build requirements and app-owned configuration documented.
 - Local build-environment validator and project scaffold validator added.
 - GitHub Actions workflow added for repository/theme validation.
+- First native Android integration layer added: Java palette constants, system-bar helper, Android color resources, opt-in dark theme, and merge instructions under `integration/android/`.
 
 ## Not completed — Stage 1 blockers
 - Telegram upstream source and recursive submodules are not present in this repository.
@@ -25,9 +26,9 @@ Updated: 2026-12-02
 ## Stage 1 next actions
 1. Fetch upstream source and recursive submodules with `bash scripts/get-upstream.sh` in an environment with GitHub access.
 2. Record the exact upstream commit and inspect the real Gradle/app structure.
-3. Integrate the distinct LUMTRIX application identity and native theme into the upstream app.
+3. Merge and adapt the native integration layer to the pinned upstream app module; then wire the LUMTRIX profile entry point.
 4. Configure app-owned credentials locally, never in chat or Git.
 5. Build a debug APK and complete the real-device test checklist.
 
 ## Release gate
-This repository is a development scaffold, not an installable Telegram client. Do not call Stage 1 complete until the upstream code is integrated, the app builds, and core Telegram functionality passes device testing.
+This repository is a development scaffold with reusable native Android theme code, not yet an installable Telegram client. Do not call Stage 1 complete until the upstream code is integrated, the app builds, and core Telegram functionality passes device testing.
