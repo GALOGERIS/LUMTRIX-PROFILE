@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lumtrix_background">#080811</color>
+    <color name="lumtrix_surface">#11111F</color>
+    <color name="lumtrix_surface_elevated">#19182B</color>
+    <color name="lumtrix_violet">#9B5CFF</color>
+    <color name="lumtrix_blue">#397BFF</color>
+    <color name="lumtrix_text_primary">#F4F1FF</color>
+    <color name="lumtrix_text_muted">#9692AA</color>
+    <color name="lumtrix_outline">#30264A</color>
+    <color name="lumtrix_success">#55D6A4</color>
+    <color name="lumtrix_warning">#FFBE69</color>
+</resources>
