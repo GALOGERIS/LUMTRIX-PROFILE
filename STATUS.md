@@ -12,9 +12,9 @@ Updated: 2026-12-02
 - Upstream bootstrap script fetches that exact commit and recursive submodules.
 - Native Android theme palette, system-bar helper, color/style resources and original LUMTRIX launcher vector.
 - Native Profile Studio Activity and profile preview component. Preview values persist only in app-private preferences; no Telegram account data is modified.
-- Native NFT Gift Gallery UI has a searchable two-column card layout, live result count and empty-search state. The visible gallery is still a demo shell and must not be mistaken for live account data.
+- Native NFT Gift Gallery is now wired to the signed-in Telegram account’s saved Star Gifts list through `LumtrixTelegramGiftSource` / `StarsController`. It supports live search, two-column cards, pagination, Telegram document thumbnails, unique collectible numbers and model attribute names when those fields are returned by Telegram.
 - Added `LumtrixTelegramGiftSource`, a read-only adapter to the pinned Telegram `StarsController` saved Star Gifts list. It exposes Telegram-returned titles, unique collectible numbers (`TL_starGiftUnique.num`), model attribute names, pagination state and gift-list update notifications; refunded/unsaved records are filtered.
-- Patcher copies the Telegram gift data adapter into the Telegram app module, and the offline validator checks its use of Telegram saved-gift types and read-only behavior.
+- Patcher copies the Telegram gift data adapter into the Telegram app module, and the offline validator checks the read-only Telegram saved-gift integration, document rendering path and metadata mapping.
 - Automated integration patcher copies native assets, registers the Activity, adds a LUMTRIX PROFILE action to Telegram Settings, changes app label/package ID and clears sample API credentials.
 - Patcher now performs a full preflight of every upstream insertion point and all destination-file collisions before its first copy/write, reducing the risk of a partially modified Telegram checkout.
 - Patcher preflights the Android `Activity` and `Intent` imports used by the Settings launch action, so it fails early if the upstream import block is incompatible.
@@ -32,7 +32,7 @@ Updated: 2026-12-02
 - App-owned Telegram API ID/hash, Firebase configuration and release signing setup are still required.
 - The current execution environment cannot resolve github.com, so the upstream clone cannot be performed here.
 
-- The visible Gift Gallery has not yet been connected to `LumtrixTelegramGiftSource`; actual NFT media/animation rendering is not implemented.
+- The visible Gift Gallery is connected to Telegram’s native media loading pipeline; animation playback and visual polish still need real-device verification.
 - No verified on-chain ownership integration is implemented.
 
 ## Stage 1 next actions
