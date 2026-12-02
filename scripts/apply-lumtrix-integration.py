@@ -64,6 +64,12 @@ def main() -> int:
             android:label="LUMTRIX PROFILE Studio"
             android:theme="@style/Theme.LumtrixProfile" />
 '''
+    gallery_activity = '''        <activity
+            android:name="org.lumtrix.profile.ui.LumtrixGiftGalleryActivity"
+            android:exported="false"
+            android:label="LUMTRIX Gift Gallery"
+            android:theme="@style/Theme.LumtrixProfile" />
+'''
     click_old = '''                } else if (id == 2) {
                     presentSettingFragment(new LogoutActivity());
                 }'''
@@ -79,6 +85,7 @@ def main() -> int:
     menu_new = menu_old + '\n        otherItem.addSubItem(3, R.drawable.ic_ab_other, "LUMTRIX PROFILE");'
 
     check_replaceable(manifest, "    </application>", activity + "    </application>", "Profile Studio Activity registration")
+    check_replaceable(manifest, "    </application>", gallery_activity + "    </application>", "NFT Gift Gallery Activity registration")
     check_replaceable(settings, click_old, click_new, "Settings overflow action opens Profile Studio")
     settings_imports = settings.read_text(encoding="utf-8")
     for required_import in ("import android.app.Activity;", "import android.content.Intent;"):
@@ -133,6 +140,10 @@ def main() -> int:
             module_java / "org/lumtrix/profile/ui/LumtrixProfileStudioActivity.java",
         ),
         (
+            ROOT / "integration/android/src/main/java/org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java",
+            module_java / "org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java",
+        ),
+        (
             ROOT / "integration/android/res/values/lumtrix_colors.xml",
             module_res / "values/lumtrix_colors.xml",
         ),
@@ -158,6 +169,7 @@ def main() -> int:
         print(f"Copied: {target.relative_to(UPSTREAM)}")
 
     replace_once(manifest, "    </application>", activity + "    </application>", "Profile Studio Activity registration")
+    replace_once(manifest, "    </application>", gallery_activity + "    </application>", "NFT Gift Gallery Activity registration")
     replace_once(settings, click_old, click_new, "Settings overflow action opens Profile Studio")
     replace_once(settings, menu_old, menu_new, "LUMTRIX PROFILE entry in Settings overflow menu")
     replace_once(props, "APP_PACKAGE=org.telegram.messenger", "APP_PACKAGE=com.lumtrix.profile", "Unique LUMTRIX application ID")
