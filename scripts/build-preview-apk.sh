@@ -51,5 +51,22 @@ PY
 
 cd "${UPSTREAM}"
 echo "Building LUMTRIX PROFILE preview APK (invalid placeholder API/Firebase credentials)..."
-./gradlew --no-daemon --stacktrace :TMessagesProj_App:assembleAfatDebug
+# Maven Central can temporarily rate-limit clean CI runners (HTTP 429).
+# Retry the full dependency resolution with a pause before failing.
+build_ok=0
+for attempt in 1 2 3; do
+  echo "Gradle build attempt ${attempt}/3..."
+  if ./gradlew --no-daemon --stacktrace --refresh-dependencies :TMessagesProj_App:assembleAfatDebug; then
+    build_ok=1
+    break
+  fi
+  if [ "${attempt}" -lt 3 ]; then
+    echo "Build failed; waiting 60 seconds before retrying dependency downloads..."
+    sleep 60
+  fi
+done
+if [ "${build_ok}" -ne 1 ]; then
+  echo "ERROR: preview APK build failed after 3 attempts." >&2
+  exit 1
+fi
 find "${UPSTREAM}/TMessagesProj_App/build/outputs/apk" -type f -name '*.apk' -print
