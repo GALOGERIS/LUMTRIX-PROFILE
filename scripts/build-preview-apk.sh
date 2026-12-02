@@ -14,6 +14,7 @@ fi
 : "${LUMTRIX_API_ID:?Missing GitHub secret LUMTRIX_API_ID}"
 : "${LUMTRIX_API_HASH:?Missing GitHub secret LUMTRIX_API_HASH}"
 : "${FIREBASE_JSON:?Missing GitHub secret FIREBASE_JSON}"
+: "${FIREBASE_JSON_BETA:?Missing GitHub secret FIREBASE_JSON_BETA}"
 
 python3 - "${BUILD_VARS}" "${FIREBASE}" <<'PY'
 import json
@@ -37,19 +38,32 @@ if id_count != 1 or hash_count != 1:
     raise SystemExit("ERROR: unexpected BuildVars layout; credentials were not applied.")
 build_vars.write_text(source, encoding="utf-8")
 
-try:
-    config = json.loads(os.environ["FIREBASE_JSON"])
-except json.JSONDecodeError as exc:
-    raise SystemExit(f"ERROR: FIREBASE_JSON is not valid JSON: {exc}")
+def load_json(name):
+    try:
+        return json.loads(os.environ[name])
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"ERROR: {name} is not valid JSON: {exc}")
 
-packages = {
-    client.get("client_info", {}).get("android_client_info", {}).get("package_name")
-    for client in config.get("client", [])
+config = load_json("FIREBASE_JSON")
+beta = load_json("FIREBASE_JSON_BETA")
+if config.get("project_info", {}).get("project_id") != beta.get("project_info", {}).get("project_id"):
+    raise SystemExit("ERROR: both Firebase JSON files must belong to the same Firebase project.")
+
+clients = config.setdefault("client", [])
+existing = {
+    c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+    for c in clients
 }
+for client in beta.get("client", []):
+    package = client.get("client_info", {}).get("android_client_info", {}).get("package_name")
+    if package and package not in existing:
+        clients.append(client)
+        existing.add(package)
+
 required = {"com.lumtrix.profile", "com.lumtrix.profile.beta"}
-missing = sorted(required - packages)
+missing = sorted(required - existing)
 if missing:
-    raise SystemExit("ERROR: FIREBASE_JSON is missing package(s): " + ", ".join(missing))
+    raise SystemExit("ERROR: Firebase JSON files are missing package(s): " + ", ".join(missing))
 
 firebase_path = Path(sys.argv[2])
 firebase_path.parent.mkdir(parents=True, exist_ok=True)
