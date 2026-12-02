@@ -27,3 +27,4 @@ jobs:
         run: |
           bash -n scripts/get-upstream.sh
           bash -n scripts/check-build-environment.sh
+          bash -n scripts/configure-local-api.sh
