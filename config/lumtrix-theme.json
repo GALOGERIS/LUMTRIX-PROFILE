@@ -1,0 +1,21 @@
+{
+  "appName": "LUMTRIX PROFILE",
+  "packageId": "com.lumtrix.profile",
+  "theme": {
+    "background": "#080811",
+    "surface": "#11111F",
+    "surfaceElevated": "#19182B",
+    "primary": "#9B5CFF",
+    "secondary": "#397BFF",
+    "text": "#F4F1FF",
+    "muted": "#9692AA",
+    "border": "#30264A",
+    "success": "#55D6A4",
+    "warning": "#FFBE69"
+  },
+  "collectionStatus": {
+    "verified": "Verified ownership",
+    "local": "Local showcase — not verified ownership",
+    "demo": "Demo item"
+  }
+}
