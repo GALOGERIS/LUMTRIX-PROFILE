@@ -33,7 +33,17 @@ bash scripts/configure-local-api.sh
 
 Enter the values into the local prompts. The hash is entered without echoing to the terminal. The script writes the credentials only into your local upstream checkout's `BuildVars.java`; it does not print them or commit them to the LUMTRIX repository.
 
-## 3. Build prerequisites
+## 3. Configure Firebase
+
+Create Firebase Android apps for both `com.lumtrix.profile` and `com.lumtrix.profile.beta`, enable Firebase Cloud Messaging, download your own `google-services.json`, and place it in:
+
+```text
+upstream/Telegram/TMessagesProj/google-services.json
+```
+
+The build helper checks that both Android package IDs are present. Do not commit this file if it contains project credentials.
+
+## 4. Build prerequisites
 
 The pinned upstream README specifies Android Studio 2025.1.4, Android SDK 36 and Android NDK 27.2.12479018. Check the upstream README for any changes before building:
 
@@ -41,26 +51,28 @@ https://github.com/TelegramMessenger/Telegram-Android
 
 Open `upstream/Telegram` as a project in Android Studio (open the project; do not use Import). Allow Gradle and native dependencies to sync.
 
-## 4. Required app-owned configuration
-
-Before running or distributing LUMTRIX, configure all of the following locally:
-
-- Your own Telegram `api_id` and `api_hash` for this app.
-- Your own Firebase Android app configuration for package `com.lumtrix.profile` (and `com.lumtrix.profile.beta` for the debug variant), placed where the upstream Gradle setup expects it.
-- Your own release signing key and protected signing credentials.
-- Any app-specific Google Maps, OAuth, or other service configuration for features you enable.
-
-Do not commit API secrets, Firebase private credentials, signing keys, passwords, Telegram login codes, or session data to GitHub. Keep them in local untracked files or protected CI secrets. Never paste them into this chat.
-
 ## 5. Build and verify
 
-1. Sync the project in Android Studio.
-2. Build the debug variant for device testing.
-3. Install on a real Android device.
-4. Open Telegram Settings → LUMTRIX PROFILE.
-5. Edit the local display name, username label, bio and badge; verify values persist after closing/reopening Profile Studio.
-6. Confirm the local-only disclaimer remains visible and no Telegram account profile data is changed.
-7. Test login, 2FA, chats, channels, notifications, media, calls and background operation using the checklist in `docs/STAGE_1.md`.
+With the SDK/NDK installed and the project configured, run:
+
+```bash
+bash scripts/build-debug-apk.sh
+```
+
+The helper validates that your API ID/hash are configured and that Firebase includes both package IDs, then runs:
+
+```bash
+./gradlew --no-daemon :TMessagesProj_App:assembleAfatDebug
+```
+
+It prints the APK path on success.
+
+Install the generated APK on a real Android device and verify:
+
+1. Open Telegram Settings → LUMTRIX PROFILE.
+2. Edit the local display name, username label, bio and badge; verify values persist after closing/reopening Profile Studio.
+3. Confirm the local-only disclaimer remains visible and no Telegram account profile data is changed.
+4. Test login, 2FA, chats, channels, notifications, media, calls and background operation using the checklist in `docs/STAGE_1.md`.
 
 ## 6. Important limitations
 
@@ -71,4 +83,4 @@ Do not commit API secrets, Firebase private credentials, signing keys, passwords
 
 ## Current build status
 
-The patcher and native screen code are committed, but this repository has not yet run the upstream clone, Gradle build, APK installation or real-device tests. Do not treat the APK as ready until those steps pass.
+The patcher, native screen code, local API helper and debug build helper are committed, but this repository has not yet run the upstream clone, Gradle build, APK installation or real-device tests. Do not treat the APK as ready until those steps pass.
