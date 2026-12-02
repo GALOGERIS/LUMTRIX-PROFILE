@@ -16,42 +16,35 @@ jobs:
       LUMTRIX_API_ID: ${{ secrets.LUMTRIX_API_ID }}
       LUMTRIX_API_HASH: ${{ secrets.LUMTRIX_API_HASH }}
       FIREBASE_JSON: ${{ secrets.FIREBASE_JSON }}
+      FIREBASE_JSON_BETA: ${{ secrets.FIREBASE_JSON_BETA }}
     steps:
       - name: Check out LUMTRIX PROFILE
         uses: actions/checkout@v4
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-
       - name: Install Android SDK and NDK
         run: |
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
           echo "ANDROID_NDK_VERSION=27.2.12479018" >> "$GITHUB_ENV"
-
       - name: Validate LUMTRIX source assets
         run: |
           python3 scripts/validate-project.py
           python3 scripts/validate-integration.py
           bash -n scripts/get-upstream.sh
           bash -n scripts/build-preview-apk.sh
-
       - name: Fetch pinned Telegram Android source
         run: bash scripts/get-upstream.sh
-
       - name: Apply LUMTRIX native integration
         run: python3 scripts/apply-lumtrix-integration.py
-
       - name: Build debug APK with private credentials
         run: bash scripts/build-preview-apk.sh
-
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
