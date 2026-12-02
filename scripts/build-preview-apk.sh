@@ -4,7 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UPSTREAM="${ROOT}/upstream/Telegram"
 BUILD_VARS="${UPSTREAM}/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java"
-FIREBASE="${UPSTREAM}/TMessagesProj/google-services.json"
+# Google Services plugin runs in the app module, so its config must live here.
+FIREBASE="${UPSTREAM}/TMessagesProj_App/google-services.json"
 
 if [ ! -x "${UPSTREAM}/gradlew" ] || [ ! -f "${BUILD_VARS}" ]; then
   echo "ERROR: bootstrap and patch the pinned Telegram source first." >&2
@@ -46,7 +47,9 @@ firebase = {
     ],
     "configuration_version": "1"
 }
-Path(sys.argv[2]).write_text(json.dumps(firebase, indent=2), encoding="utf-8")
+firebase_path = Path(sys.argv[2])
+firebase_path.parent.mkdir(parents=True, exist_ok=True)
+firebase_path.write_text(json.dumps(firebase, indent=2), encoding="utf-8")
 PY
 
 cd "${UPSTREAM}"
