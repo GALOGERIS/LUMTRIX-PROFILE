@@ -17,6 +17,7 @@ REQUIRED = [
     "integration/android/res/values/lumtrix_styles.xml",
     "integration/android/res/drawable/lumtrix_launcher.xml",
     "scripts/apply-lumtrix-integration.py",
+    "scripts/configure-local-api.sh",
     "scripts/get-upstream.sh",
 ]
 
@@ -27,8 +28,8 @@ def main() -> int:
         print("Missing integration assets:", *missing, sep="\n- ", file=sys.stderr)
         return 1
 
-    patcher = ROOT / "scripts/apply-lumtrix-integration.py"
-    ast.parse(patcher.read_text(encoding="utf-8"), filename=str(patcher))
+    patcher_path = ROOT / "scripts/apply-lumtrix-integration.py"
+    ast.parse(patcher_path.read_text(encoding="utf-8"), filename=str(patcher_path))
 
     xml_files = [
         ROOT / "integration/android/res/values/lumtrix_colors.xml",
@@ -41,13 +42,17 @@ def main() -> int:
     activity = (ROOT / REQUIRED[3]).read_text(encoding="utf-8")
     preview = (ROOT / REQUIRED[2]).read_text(encoding="utf-8")
     upstream = (ROOT / "scripts/get-upstream.sh").read_text(encoding="utf-8")
+    patcher = patcher_path.read_text(encoding="utf-8")
+    local_api = (ROOT / "scripts/configure-local-api.sh").read_text(encoding="utf-8")
 
     checks = {
         "Profile Studio is local-only": "does not update Telegram profile fields" in activity,
-        "Profile preview has persistence UI": "setProfile" in preview,
+        "Profile preview component exists": "setProfile" in preview,
         "Upstream is pinned": "378037ad3c81fe838d8e16fbf3af0b4b58e9f0df" in upstream,
-        "Unique app package is configured by patcher": "com.lumtrix.profile" in patcher.read_text(encoding="utf-8"),
-        "Settings menu integration is included": "otherItem.addSubItem(3" in patcher.read_text(encoding="utf-8"),
+        "Unique app package is configured": "com.lumtrix.profile" in patcher,
+        "Settings menu integration is included": "otherItem.addSubItem(3" in patcher,
+        "API credentials are read locally": "read -r -s" in local_api,
+        "API hash is not printed": "print(os.environ" not in local_api,
     }
     failed = [name for name, passed in checks.items() if not passed]
     for name, passed in checks.items():
