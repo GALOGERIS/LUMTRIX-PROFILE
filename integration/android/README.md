@@ -8,7 +8,8 @@ This folder contains the native Android assets used by the Stage 1 integration p
 - `src/main/java/org/lumtrix/profile/theme/LumtrixSystemBars.java` — system status/navigation bar styling.
 - `src/main/java/org/lumtrix/profile/ui/LumtrixProfilePreviewView.java` — reusable profile preview card.
 - `src/main/java/org/lumtrix/profile/ui/LumtrixProfileStudioActivity.java` — native Profile Studio screen with editable local preview fields and private-preference persistence.
-- `src/main/java/org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java` — searchable two-column native NFT Gift Gallery with result count and empty state; demo records only until real Telegram gift objects and media are connected.
+- `src/main/java/org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java` — searchable two-column native NFT Gift Gallery UI.
+- `src/main/java/org/lumtrix/profile/data/LumtrixTelegramGiftSource.java` — read-only adapter for the signed-in account’s saved Star Gifts through Telegram `StarsController` / `getSavedStarGifts`. It exposes server-returned titles, unique collectible numbers and model attribute names; filters refunded/unsaved records and listens for gift-list updates.
 - `res/values/lumtrix_colors.xml` and `lumtrix_styles.xml` — Android theme resources.
 - `res/drawable/lumtrix_launcher.xml` — original LUMTRIX launcher artwork.
 
@@ -27,7 +28,9 @@ The patcher verifies the pinned upstream commit, copies the native source/resour
 
 - Profile Studio values are stored only in this app's private preferences.
 - The screen does not modify the Telegram account's server-side profile.
-- The screens do not assert NFT or collectible ownership. Gallery sample records are labelled demo-only and are not linked to Telegram account data.
+- The profile preview remains local-only and does not update server-side profile fields.
+- The gift data adapter reads the current signed-in account’s saved-gift list. A unique gift number is exposed only for Telegram `TL_starGiftUnique` objects; model names are exposed only when Telegram returns a model attribute.
+- The adapter does not prove on-chain ownership and does not mutate gifts. Media rendering and wiring this source into the visible gallery remain follow-up integration work.
 - The LUMTRIX theme is applied only to the Profile Studio Activity; Telegram's existing global theme is not replaced in Stage 1.
 
 The patcher prepares source integration; an Android SDK/NDK build and real-device tests are still required before an APK can be called ready.
