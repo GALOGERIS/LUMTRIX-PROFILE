@@ -21,6 +21,8 @@ jobs:
           python-version: "3.12"
       - name: Validate project scaffold and theme
         run: python3 scripts/validate-project.py
+      - name: Validate native Android integration assets
+        run: python3 scripts/validate-integration.py
       - name: Check shell scripts parse
         run: |
           bash -n scripts/get-upstream.sh
