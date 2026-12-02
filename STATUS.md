@@ -12,11 +12,12 @@ Updated: 2026-12-02
 - Upstream bootstrap script fetches that exact commit and recursive submodules.
 - Native Android theme palette, system-bar helper, color/style resources and original LUMTRIX launcher vector.
 - Native Profile Studio Activity and profile preview component. Preview values persist only in app-private preferences; no Telegram account data is modified.
+- Native NFT Gift Gallery screen shell added and linked from Profile Studio. Four sample entries (Plush Pepe, MoneyPot, SakuraFlower, SnoopCigar) are explicitly marked demo-only; no fake ownership, serial numbers or invented NFT media are shown.
 - Automated integration patcher copies native assets, registers the Activity, adds a LUMTRIX PROFILE action to Telegram Settings, changes app label/package ID and clears sample API credentials.
 - Patcher now performs a full preflight of every upstream insertion point and all destination-file collisions before its first copy/write, reducing the risk of a partially modified Telegram checkout.
 - Patcher preflights the Android `Activity` and `Intent` imports used by the Settings launch action, so it fails early if the upstream import block is incompatible.
 - Offline validator now checks that this import preflight remains in place.
-- Offline integration validator checks that preflight ordering and the Settings-to-Profile-Studio launch wiring remain present.
+- Offline integration validator checks preflight ordering, Settings-to-Profile-Studio launch wiring, and Profile-Studio-to-Gift-Gallery wiring.
 - Local-only API configuration helper prompts for the user's own API ID/hash without echoing the hash or sending it to chat.
 - Debug APK build helper checks API credentials and Firebase package registrations before invoking the Telegram app Gradle task.
 - Offline integration asset validation and CI shell-syntax checks.
