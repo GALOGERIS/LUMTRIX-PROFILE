@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Fast, offline validation for the committed LUMTRIX Android integration assets."""
+from __future__ import annotations
+
+import ast
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED = [
+    "integration/android/src/main/java/org/lumtrix/profile/theme/LumtrixPalette.java",
+    "integration/android/src/main/java/org/lumtrix/profile/theme/LumtrixSystemBars.java",
+    "integration/android/src/main/java/org/lumtrix/profile/ui/LumtrixProfilePreviewView.java",
+    "integration/android/src/main/java/org/lumtrix/profile/ui/LumtrixProfileStudioActivity.java",
+    "integration/android/res/values/lumtrix_colors.xml",
+    "integration/android/res/values/lumtrix_styles.xml",
+    "integration/android/res/drawable/lumtrix_launcher.xml",
+    "scripts/apply-lumtrix-integration.py",
+    "scripts/get-upstream.sh",
+]
+
+
+def main() -> int:
+    missing = [item for item in REQUIRED if not (ROOT / item).is_file()]
+    if missing:
+        print("Missing integration assets:", *missing, sep="\n- ", file=sys.stderr)
+        return 1
+
+    patcher = ROOT / "scripts/apply-lumtrix-integration.py"
+    ast.parse(patcher.read_text(encoding="utf-8"), filename=str(patcher))
+
+    xml_files = [
+        ROOT / "integration/android/res/values/lumtrix_colors.xml",
+        ROOT / "integration/android/res/values/lumtrix_styles.xml",
+        ROOT / "integration/android/res/drawable/lumtrix_launcher.xml",
+    ]
+    for path in xml_files:
+        ET.parse(path)
+
+    activity = (ROOT / REQUIRED[3]).read_text(encoding="utf-8")
+    preview = (ROOT / REQUIRED[2]).read_text(encoding="utf-8")
+    upstream = (ROOT / "scripts/get-upstream.sh").read_text(encoding="utf-8")
+
+    checks = {
+        "Profile Studio is local-only": "does not update Telegram profile fields" in activity,
+        "Profile preview has persistence UI": "setProfile" in preview,
+        "Upstream is pinned": "378037ad3c81fe838d8e16fbf3af0b4b58e9f0df" in upstream,
+        "Unique app package is configured by patcher": "com.lumtrix.profile" in patcher.read_text(encoding="utf-8"),
+        "Settings menu integration is included": "otherItem.addSubItem(3" in patcher.read_text(encoding="utf-8"),
+    }
+    failed = [name for name, passed in checks.items() if not passed]
+    for name, passed in checks.items():
+        print(f"{'PASS' if passed else 'FAIL'} {name}")
+    if failed:
+        return 1
+
+    print("All LUMTRIX integration asset checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
