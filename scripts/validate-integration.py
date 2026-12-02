@@ -54,6 +54,7 @@ def main() -> int:
         "Unique app package is configured": "com.lumtrix.profile" in patcher,
         "Settings menu integration is included": "otherItem.addSubItem(3" in patcher,
         "Settings entry launches the native Studio": "LumtrixProfileStudioActivity.class" in patcher and "startActivity" in patcher,
+        "Settings patch preflights Activity and Intent imports": all(token in patcher for token in ("import android.app.Activity;", "import android.content.Intent;", "required Android import is missing")),
         "Patch anchors are checked before changes": "Preflight every upstream edit" in patcher and patcher.index("Preflight every upstream edit") < patcher.index("for source, target in copies"),
         "All asset destinations are checked before copying": "Validate all source assets and destination collisions" in patcher,
         "API credentials are read locally": "read -r -s" in local_api,
