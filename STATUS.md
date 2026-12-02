@@ -14,6 +14,7 @@ Updated: 2026-12-02
 - Native Profile Studio Activity and profile preview component. Preview values persist only in app-private preferences; no Telegram account data is modified.
 - Automated integration patcher copies native assets, registers the Activity, adds a LUMTRIX PROFILE action to Telegram Settings, changes app label/package ID and clears sample API credentials.
 - Local-only API configuration helper prompts for the user's own API ID/hash without echoing the hash or sending it to chat.
+- Debug APK build helper checks API credentials and Firebase package registrations before invoking the Telegram app Gradle task.
 - Offline integration asset validation and CI shell-syntax checks.
 
 ## Not completed — Stage 1 blockers
@@ -22,14 +23,14 @@ Updated: 2026-12-02
 - No Gradle build or APK build has run.
 - No APK has been installed or tested on a real Android device.
 - App-owned Telegram API ID/hash, Firebase configuration and release signing setup are still required.
-- The earlier execution environment had no Android SDK, NDK or Gradle; outbound GitHub cloning currently fails because DNS resolution for github.com is unavailable.
+- The current execution environment cannot resolve github.com, so the upstream clone cannot be performed here.
 
 ## Stage 1 next actions
 1. Run `bash scripts/get-upstream.sh` in an environment with GitHub access.
 2. Run `python3 scripts/apply-lumtrix-integration.py` and inspect the resulting diff.
-3. Run `bash scripts/configure-local-api.sh` and configure Firebase/signing locally.
-4. Build and install the debug APK.
-5. Verify Settings → LUMTRIX PROFILE, local preference persistence, and Telegram core flows on a real device.
+3. Run `bash scripts/configure-local-api.sh` and add Firebase configuration locally.
+4. Run `bash scripts/build-debug-apk.sh` with Android SDK/NDK installed.
+5. Install the APK and verify Settings → LUMTRIX PROFILE, local preference persistence, and Telegram core flows on a real device.
 
 ## Release gate
-The native screen, Settings entry patch and local credential helper are committed, but the client is not yet a tested installable APK. Stage 1 remains open until the pinned upstream code is patched, the app builds, and core Telegram functionality passes device testing.
+The native screen, Settings entry patch, local credential helper and build helper are committed, but the client is not yet a tested installable APK. Stage 1 remains open until the pinned upstream code is patched, the app builds, and core Telegram functionality passes device testing.
