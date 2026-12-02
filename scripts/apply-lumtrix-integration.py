@@ -80,6 +80,13 @@ def main() -> int:
 
     check_replaceable(manifest, "    </application>", activity + "    </application>", "Profile Studio Activity registration")
     check_replaceable(settings, click_old, click_new, "Settings overflow action opens Profile Studio")
+    settings_imports = settings.read_text(encoding="utf-8")
+    for required_import in ("import android.app.Activity;", "import android.content.Intent;"):
+        if required_import not in settings_imports:
+            raise SystemExit(
+                "ERROR: required Android import is missing from SettingsActivity: "
+                + required_import
+            )
     check_replaceable(settings, menu_old, menu_new, "LUMTRIX PROFILE entry in Settings overflow menu")
     check_replaceable(props, "APP_PACKAGE=org.telegram.messenger", "APP_PACKAGE=com.lumtrix.profile", "Unique LUMTRIX application ID")
 
