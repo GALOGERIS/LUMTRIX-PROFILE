@@ -144,6 +144,10 @@ def main() -> int:
             module_java / "org/lumtrix/profile/ui/LumtrixGiftGalleryActivity.java",
         ),
         (
+            ROOT / "integration/android/src/main/java/org/lumtrix/profile/data/LumtrixTelegramGiftSource.java",
+            module_java / "org/lumtrix/profile/data/LumtrixTelegramGiftSource.java",
+        ),
+        (
             ROOT / "integration/android/res/values/lumtrix_colors.xml",
             module_res / "values/lumtrix_colors.xml",
         ),
