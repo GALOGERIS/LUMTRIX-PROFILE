@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+UPSTREAM="${ROOT}/upstream/Telegram"
+BUILD_VARS="${UPSTREAM}/TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java"
+FIREBASE="${UPSTREAM}/TMessagesProj/google-services.json"
+
+if [ ! -x "${UPSTREAM}/gradlew" ] || [ ! -f "${BUILD_VARS}" ]; then
+  echo "ERROR: bootstrap and patch the pinned Telegram source first." >&2
+  exit 1
+fi
+
+# These values are deliberately invalid and are only for compiling/installing
+# a UI preview. This APK cannot authenticate to Telegram or receive FCM pushes.
+python3 - "${BUILD_VARS}" "${FIREBASE}" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+build_vars = Path(sys.argv[1])
+source = build_vars.read_text(encoding="utf-8")
+source, id_count = re.subn(r"public static int APP_ID = [0-9]+;", "public static int APP_ID = 1;", source, count=1)
+source, hash_count = re.subn(r'public static String APP_HASH = "[^"]*";', 'public static String APP_HASH = "00000000000000000000000000000000";', source, count=1)
+if id_count != 1 or hash_count != 1:
+    raise SystemExit("ERROR: unexpected BuildVars layout.")
+build_vars.write_text(source, encoding="utf-8")
+
+firebase = {
+    "project_info": {
+        "project_number": "000000000000",
+        "project_id": "lumtrix-preview-build",
+        "storage_bucket": "lumtrix-preview-build.appspot.com"
+    },
+    "client": [
+        {
+            "client_info": {
+                "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+                "android_client_info": {"package_name": package}
+            },
+            "api_key": [{"current_key": "AIzaSyDUMMY_LUMTRIX_PREVIEW_KEY_000000000000"}],
+            "services": {}
+        }
+        for package in ("com.lumtrix.profile", "com.lumtrix.profile.beta")
+    ],
+    "configuration_version": "1"
+}
+Path(sys.argv[2]).write_text(json.dumps(firebase, indent=2), encoding="utf-8")
+PY
+
+cd "${UPSTREAM}"
+echo "Building LUMTRIX PROFILE preview APK (invalid placeholder API/Firebase credentials)..."
+./gradlew --no-daemon --stacktrace :TMessagesProj_App:assembleAfatDebug
+find "${UPSTREAM}/TMessagesProj_App/build/outputs/apk" -type f -name '*.apk' -print
