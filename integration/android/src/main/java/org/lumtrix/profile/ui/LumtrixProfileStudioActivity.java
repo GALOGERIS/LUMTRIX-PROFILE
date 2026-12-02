@@ -2,6 +2,7 @@ package org.lumtrix.profile.ui;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -70,6 +71,7 @@ public final class LumtrixProfileStudioActivity extends Activity {
         addEditor(root, "Username label", () -> edit(KEY_USERNAME, "Username label", username, InputType.TYPE_CLASS_TEXT));
         addEditor(root, "Bio", () -> edit(KEY_BIO, "Bio", bio, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE));
         addEditor(root, "Badge text", () -> edit(KEY_BADGE, "Badge text", badge, InputType.TYPE_CLASS_TEXT));
+        addEditor(root, "Open NFT Gift Gallery", () -> startActivity(new Intent(this, LumtrixGiftGalleryActivity.class)));
 
         TextView notice = label(
                 "LOCAL PREVIEW ONLY\nThese settings change how your profile is presented inside LUMTRIX. They do not change your Telegram account or prove ownership of NFT gifts.",
