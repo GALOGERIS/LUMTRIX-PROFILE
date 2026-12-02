@@ -4,7 +4,11 @@ import android.app.Activity;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -12,17 +16,29 @@ import android.widget.TextView;
 import org.lumtrix.profile.theme.LumtrixPalette;
 import org.lumtrix.profile.theme.LumtrixSystemBars;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 /**
- * Native NFT gift gallery shell. Entries are illustrative demo records until backed
- * by Telegram collectible data and verified media; none imply ownership.
+ * Native NFT gift gallery foundation.
+ *
+ * The built-in entries are design placeholders only. This screen deliberately does not
+ * infer Telegram ownership, collectible numbers, models, or media from their names.
+ * Replace the demo source only when real account gift objects are wired from Telegram.
  */
 public final class LumtrixGiftGalleryActivity extends Activity {
-    private static final String[][] GIFTS = {
-            {"PLUSH PEPE", "Collectible gift • media pending", "DEMO ITEM", "0x9B5CFF", "0x397BFF"},
-            {"MONEYPOT", "Collectible gift • media pending", "DEMO ITEM", "0x263B73", "0x9B5CFF"},
-            {"SAKURAFLOWER", "Collectible gift • media pending", "DEMO ITEM", "0x8B3F77", "0xE98BBE"},
-            {"SNOOPCIGAR", "Collectible gift • media pending", "DEMO ITEM", "0x4A347E", "0xB18BFF"}
+    private static final String[][] DEMO_GIFTS = {
+            {"PLUSH PEPE", "Telegram gift", "0x9B5CFF", "0x397BFF"},
+            {"MONEYPOT", "Telegram gift", "0x263B73", "0x9B5CFF"},
+            {"SAKURAFLOWER", "Telegram gift", "0x8B3F77", "0xE98BBE"},
+            {"SNOOPCIGAR", "Telegram gift", "0x4A347E", "0xB18BFF"}
     };
+
+    private final List<String[]> visibleGifts = new ArrayList<>();
+    private LinearLayout results;
+    private TextView count;
+    private TextView empty;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -38,66 +54,133 @@ public final class LumtrixGiftGalleryActivity extends Activity {
         root.setPadding(dp(20), dp(28), dp(20), dp(32));
         scroll.addView(root);
 
-        TextView title = text("GIFT COLLECTION", 24, LumtrixPalette.TEXT_PRIMARY, true);
-        root.addView(title, matchWrap());
-
+        root.addView(text("GIFT COLLECTION", 25, LumtrixPalette.TEXT_PRIMARY, true), matchWrap());
         TextView subtitle = text("LUMTRIX PROFILE  /  NFT GALLERY", 11, LumtrixPalette.VIOLET, true);
         LinearLayout.LayoutParams sub = matchWrap();
         sub.topMargin = dp(7);
         root.addView(subtitle, sub);
 
         TextView note = text(
-                "DEMO SHOWCASE — these sample cards are not connected to a Telegram account. " +
-                "Ownership, collectible numbers and original animations will appear only when verified source data is connected.",
+                "DEMO SHOWCASE  •  NOT CONNECTED TO YOUR TELEGRAM ACCOUNT\n" +
+                "Sample designs only. Ownership, collectible numbers, models and original animations are not verified or displayed.",
                 12, LumtrixPalette.TEXT_MUTED, false);
-        note.setLineSpacing(dp(3), 1f);
+        note.setLineSpacing(dp(4), 1f);
         LinearLayout.LayoutParams noteParams = matchWrap();
         noteParams.topMargin = dp(18);
         noteParams.bottomMargin = dp(18);
         root.addView(note, noteParams);
 
-        for (String[] gift : GIFTS) {
-            root.addView(giftCard(gift), matchWrap());
-        }
+        EditText search = new EditText(this);
+        search.setSingleLine(true);
+        search.setTextSize(14);
+        search.setHint("Search gifts");
+        search.setHintTextColor(LumtrixPalette.TEXT_MUTED);
+        search.setTextColor(LumtrixPalette.TEXT_PRIMARY);
+        search.setPadding(dp(16), 0, dp(16), 0);
+        search.setBackground(roundRect(LumtrixPalette.SURFACE_ELEVATED, LumtrixPalette.OUTLINE, 14));
+        root.addView(search, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(50)));
+
+        count = text("", 11, LumtrixPalette.TEXT_MUTED, true);
+        LinearLayout.LayoutParams countParams = matchWrap();
+        countParams.topMargin = dp(16);
+        countParams.bottomMargin = dp(10);
+        root.addView(count, countParams);
+
+        results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        root.addView(results, matchWrap());
+
+        empty = text("No gifts match your search.", 13, LumtrixPalette.TEXT_MUTED, false);
+        empty.setGravity(Gravity.CENTER);
+        empty.setPadding(dp(12), dp(28), dp(12), dp(28));
+        root.addView(empty, matchWrap());
+
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                render(s == null ? "" : s.toString());
+            }
+            @Override public void afterTextChanged(Editable s) { }
+        });
+
         setContentView(scroll);
+        render("");
+    }
+
+    private void render(String query) {
+        visibleGifts.clear();
+        String normalized = query.trim().toLowerCase(Locale.ROOT);
+        for (String[] gift : DEMO_GIFTS) {
+            if (gift[0].toLowerCase(Locale.ROOT).contains(normalized)) {
+                visibleGifts.add(gift);
+            }
+        }
+
+        results.removeAllViews();
+        count.setText(visibleGifts.size() + " SAMPLE GIFTS  •  0 VERIFIED");
+        empty.setVisibility(visibleGifts.isEmpty() ? View.VISIBLE : View.GONE);
+
+        for (int i = 0; i < visibleGifts.size(); i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rowParams = matchWrap();
+            rowParams.bottomMargin = dp(12);
+            results.addView(row, rowParams);
+
+            row.addView(giftCard(visibleGifts.get(i)), new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            if (i + 1 < visibleGifts.size()) {
+                View gap = new View(this);
+                row.addView(gap, new LinearLayout.LayoutParams(dp(12), 1));
+                row.addView(giftCard(visibleGifts.get(i + 1)), new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            } else {
+                row.addView(new View(this), new LinearLayout.LayoutParams(dp(12), 1));
+                row.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+            }
+        }
     }
 
     private LinearLayout giftCard(String[] gift) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(16), dp(16), dp(16));
-        GradientDrawable background = new GradientDrawable(
+        card.setPadding(dp(12), dp(12), dp(12), dp(14));
+        card.setBackground(roundRect(LumtrixPalette.SURFACE, LumtrixPalette.OUTLINE, 18));
+
+        GradientDrawable artwork = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[] { android.graphics.Color.parseColor(gift[3]), android.graphics.Color.parseColor(gift[4]) });
-        background.setCornerRadius(dp(22));
-        background.setStroke(dp(1), LumtrixPalette.OUTLINE);
-        card.setBackground(background);
-
-        TextView art = text("✦", 42, LumtrixPalette.TEXT_PRIMARY, true);
+                new int[] { android.graphics.Color.parseColor(gift[2]), android.graphics.Color.parseColor(gift[3]) });
+        artwork.setCornerRadius(dp(14));
+        TextView art = text("✦", 38, LumtrixPalette.TEXT_PRIMARY, true);
         art.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams artParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(104));
-        card.addView(art, artParams);
+        art.setBackground(artwork);
+        card.addView(art, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(112)));
 
-        TextView name = text(gift[0], 17, LumtrixPalette.TEXT_PRIMARY, true);
+        TextView name = text(gift[0], 13, LumtrixPalette.TEXT_PRIMARY, true);
         LinearLayout.LayoutParams nameParams = matchWrap();
         nameParams.topMargin = dp(12);
         card.addView(name, nameParams);
 
-        TextView detail = text(gift[1], 12, LumtrixPalette.TEXT_PRIMARY, false);
-        LinearLayout.LayoutParams detailParams = matchWrap();
-        detailParams.topMargin = dp(4);
-        card.addView(detail, detailParams);
+        TextView type = text(gift[1], 10, LumtrixPalette.TEXT_MUTED, false);
+        LinearLayout.LayoutParams typeParams = matchWrap();
+        typeParams.topMargin = dp(3);
+        card.addView(type, typeParams);
 
-        TextView status = text(gift[2] + "  •  NOT VERIFIED", 10, LumtrixPalette.TEXT_PRIMARY, true);
+        TextView status = text("DEMO  •  NOT VERIFIED", 9, LumtrixPalette.WARNING, true);
         LinearLayout.LayoutParams statusParams = matchWrap();
-        statusParams.topMargin = dp(12);
+        statusParams.topMargin = dp(10);
         card.addView(status, statusParams);
-
-        LinearLayout.LayoutParams outer = matchWrap();
-        outer.bottomMargin = dp(14);
-        card.setLayoutParams(outer);
         return card;
+    }
+
+    private GradientDrawable roundRect(int color, int stroke, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        shape.setStroke(dp(1), stroke);
+        return shape;
     }
 
     private TextView text(String value, int size, int color, boolean bold) {
@@ -110,7 +193,8 @@ public final class LumtrixGiftGalleryActivity extends Activity {
     }
 
     private LinearLayout.LayoutParams matchWrap() {
-        return new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        return new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
     }
 
     private int dp(float value) {
