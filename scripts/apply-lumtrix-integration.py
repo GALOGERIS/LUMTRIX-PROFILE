@@ -2,6 +2,7 @@
 """Apply the LUMTRIX native profile layer to the pinned Telegram Android checkout."""
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -137,12 +138,15 @@ def main() -> int:
             module_res / "drawable/lumtrix_launcher.xml",
         ),
     ]
+    # Validate all source assets and destination collisions before the first copy.
     for source, target in copies:
         if not source.is_file():
             raise SystemExit(f"ERROR: integration asset is missing: {source}")
-        target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists() and target.read_bytes() != source.read_bytes():
             raise SystemExit(f"ERROR: refusing to overwrite an existing upstream file: {target}")
+
+    for source, target in copies:
+        target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         print(f"Copied: {target.relative_to(UPSTREAM)}")
 
