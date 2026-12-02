@@ -26,6 +26,19 @@ LUMTRIX PROFILE is a native Android Telegram client with a profile customization
 
 Detailed plan: [docs/ROADMAP.md](docs/ROADMAP.md). Stage 1 execution checklist: [docs/STAGE_1.md](docs/STAGE_1.md).
 
+## Current implementation
+
+The repository now includes native Android Java and resource assets for the LUMTRIX theme, a local-only Profile Studio screen, and a patch script that connects the screen to Telegram's Settings overflow menu. The upstream bootstrap is pinned to official Telegram Android commit `378037ad3c81fe838d8e16fbf3af0b4b58e9f0df`.
+
+To apply the integration after downloading the source:
+
+```bash
+bash scripts/get-upstream.sh
+python3 scripts/apply-lumtrix-integration.py
+```
+
+The integration patch changes the app package to `com.lumtrix.profile`, app label and launcher icon, adds a Settings menu entry for Profile Studio, and clears the upstream sample API ID/hash so the developer must configure their own credentials.
+
 ## Important boundaries
 
 - A local visual customization changes only how this client renders a profile. It does not modify how the profile appears in official Telegram or other clients.
@@ -35,14 +48,11 @@ Detailed plan: [docs/ROADMAP.md](docs/ROADMAP.md). Stage 1 execution checklist: 
 
 ## Build baseline
 
-Use the upstream Telegram Android source and follow its current README/build requirements:
-https://github.com/DrKLO/Telegram
+The source bootstrap targets the official repository at https://github.com/TelegramMessenger/Telegram-Android and pins the reviewed commit listed above. The upstream README currently specifies Android Studio 2025.1.4, Android SDK 36 and Android NDK 27.2.12479018. Verify exact requirements before building. See [docs/BUILD.md](docs/BUILD.md).
 
-The upstream source requires recursive submodules and app-specific API/Firebase/signing configuration. Confirm exact Android Studio, SDK and NDK versions against upstream before each build. See [docs/BUILD.md](docs/BUILD.md).
+## Honest build status
 
-## Current development state
-
-Stage 1 is active. The repository currently contains project documentation, theme tokens, setup/validation scripts and GitHub Actions checks. It is **not yet an installable Telegram client**: upstream Android source has not yet been imported and no APK has been built or device-tested. See [STATUS.md](STATUS.md).
+The native integration layer and patcher are committed, but the upstream source has not yet been downloaded into this execution environment, and no APK has been built, installed or device-tested. App-owned Telegram API credentials, Firebase configuration and signing setup are still required. See [STATUS.md](STATUS.md).
 
 ## License
 
