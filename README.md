@@ -36,9 +36,11 @@ From the repository root:
 bash scripts/get-upstream.sh
 python3 scripts/apply-lumtrix-integration.py
 bash scripts/configure-local-api.sh
+# Add your Firebase google-services.json to upstream/Telegram/TMessagesProj/
+bash scripts/build-debug-apk.sh
 ```
 
-The patch changes the app package to `com.lumtrix.profile`, app label and launcher icon, adds a Settings menu entry for Profile Studio, and clears upstream sample API credentials. The last command prompts locally for your own Telegram API ID/hash; they are not sent to this chat.
+The patch changes the app package to `com.lumtrix.profile`, app label and launcher icon, adds a Settings menu entry for Profile Studio, and clears upstream sample API credentials. The API setup script prompts locally; credentials are not sent to this chat. The build helper checks for Firebase registrations for both `com.lumtrix.profile` and `com.lumtrix.profile.beta` before invoking Gradle.
 
 ## Important boundaries
 
@@ -53,7 +55,7 @@ The source bootstrap targets https://github.com/TelegramMessenger/Telegram-Andro
 
 ## Honest build status
 
-The native integration layer, Profile Studio Activity and source patcher are committed. The upstream source has not yet been downloaded into this execution environment, and no APK has been built, installed or device-tested. Firebase configuration and release signing setup are still required. See [STATUS.md](STATUS.md).
+The native integration layer, Profile Studio Activity, source patcher and debug build helper are committed. The upstream source has not yet been downloaded into this execution environment, and no APK has been built, installed or device-tested. Firebase configuration and release signing setup are still required. See [STATUS.md](STATUS.md).
 
 ## License
 
