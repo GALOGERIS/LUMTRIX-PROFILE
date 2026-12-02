@@ -18,6 +18,7 @@ REQUIRED = [
     "integration/android/res/drawable/lumtrix_launcher.xml",
     "scripts/apply-lumtrix-integration.py",
     "scripts/configure-local-api.sh",
+    "scripts/build-debug-apk.sh",
     "scripts/get-upstream.sh",
 ]
 
@@ -44,6 +45,7 @@ def main() -> int:
     upstream = (ROOT / "scripts/get-upstream.sh").read_text(encoding="utf-8")
     patcher = patcher_path.read_text(encoding="utf-8")
     local_api = (ROOT / "scripts/configure-local-api.sh").read_text(encoding="utf-8")
+    build = (ROOT / "scripts/build-debug-apk.sh").read_text(encoding="utf-8")
 
     checks = {
         "Profile Studio is local-only": "does not update Telegram profile fields" in activity,
@@ -53,6 +55,8 @@ def main() -> int:
         "Settings menu integration is included": "otherItem.addSubItem(3" in patcher,
         "API credentials are read locally": "read -r -s" in local_api,
         "API hash is not printed": "print(os.environ" not in local_api,
+        "Debug build validates Firebase package IDs": "com.lumtrix.profile.beta" in build,
+        "Debug build invokes the Telegram app module": ":TMessagesProj_App:assembleAfatDebug" in build,
     }
     failed = [name for name, passed in checks.items() if not passed]
     for name, passed in checks.items():
