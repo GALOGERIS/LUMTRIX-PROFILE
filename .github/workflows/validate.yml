@@ -1,0 +1,27 @@
+name: Project validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate project scaffold and theme
+        run: python3 scripts/validate-project.py
+      - name: Check shell scripts parse
+        run: |
+          bash -n scripts/get-upstream.sh
+          bash -n scripts/check-build-environment.sh
