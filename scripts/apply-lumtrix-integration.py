@@ -76,7 +76,7 @@ def main() -> int:
                     }
                 }'''
     menu_old = '        otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));'
-    menu_new = menu_old + '\\n        otherItem.addSubItem(3, R.drawable.ic_ab_other, "LUMTRIX PROFILE");'
+    menu_new = menu_old + '\n        otherItem.addSubItem(3, R.drawable.ic_ab_other, "LUMTRIX PROFILE");'
 
     check_replaceable(manifest, "    </application>", activity + "    </application>", "Profile Studio Activity registration")
     check_replaceable(settings, click_old, click_new, "Settings overflow action opens Profile Studio")
